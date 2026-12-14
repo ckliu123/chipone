@@ -19,7 +19,7 @@ extern "C" {
 //#define PINT_PINT_DEG
 //#define CAP_PINT_DEG
 //#define NEED_COMPARE_DATA
-#define CTS_DEBUG
+//#define CTS_DEBUG
 
 
 
@@ -38,7 +38,7 @@ extern "C" {
 #define PRODUCT_NAME               "icnl9953"
 
 //yjl  version
-#define AFE_VERSION                "1.0.2" 
+#define AFE_VERSION                "1.0.3" 
 
 #define ROWS                       40
 #define COLS                       60
@@ -50,7 +50,7 @@ extern "C" {
 //add yjl
 #define USED_NUM_SCAN_FREQ         3
 #define USED_NUM_SCAN_RATE         2
-#define FS_RAW_DEST_VALUE          2500
+#define FS_RAW_DEST_VALUE          2800
 
 // #define  F_FREQ1 100
 // #define  F_FREQ2 125
