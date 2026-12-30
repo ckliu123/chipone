@@ -910,6 +910,12 @@ int16_t *thp_afe_get_inspect_noise(void)
 #endif
 }
 
+THP_AFE_ERR_ENUM thp_afe_set_stylus_press(uint16_t press)
+{
+    //CTS_THP_LOGD("....%d", press);
+    return thp_afe_stylus_press(press)? THP_AFE_ESTATE : THP_AFE_OK;
+}
+
 /******************************************************************************
 * Function: thp_afe_enter_tui()
 *
@@ -924,15 +930,15 @@ int16_t *thp_afe_get_inspect_noise(void)
 *   Note: at this moment, Android has lost the power of AFE hardware control.
 *
 *****************************************************************************/
-THP_AFE_ERR_ENUM thp_afe_enter_tui(void);
 
-
-THP_AFE_ERR_ENUM thp_afe_set_stylus_press(uint16_t press)
+#ifdef TUI_SUPPORT
+THP_AFE_ERR_ENUM thp_afe_enter_tui(void)
 {
-     //CTS_THP_LOGD("....%d", press);
-    return thp_afe_stylus_press(press)? THP_AFE_ESTATE : THP_AFE_OK;
+    return cts_afe_enter_tui();
 }
-
+#else
+THP_AFE_ERR_ENUM thp_afe_enter_tui(void);
+#endif
 
 /******************************************************************************
 * Function: thp_afe_exit_tui()
@@ -948,7 +954,16 @@ THP_AFE_ERR_ENUM thp_afe_set_stylus_press(uint16_t press)
 *   Note: at this moment, Android has the power to control AFE hardware.
 *
 *****************************************************************************/
+#ifdef TUI_SUPPORT
+THP_AFE_ERR_ENUM thp_afe_exit_tui(void)
+{
+    return cts_afe_exit_tui();
+}
+#else
 THP_AFE_ERR_ENUM thp_afe_exit_tui(void);
+#endif
+
+
 
 /******************************************************************************
 * Function: thp_afe_enter_proximity()
@@ -1403,5 +1418,46 @@ THP_AFE_ERR_ENUM thp_afe_enable_force(void);
 *
 *****************************************************************************/
 THP_AFE_ERR_ENUM thp_afe_disable_force(void);
+
+
+/******************************************************************************
+* Function: thp_afe_vendor_call
+*
+* @summary
+*   For debug.
+*
+* @return
+*   void
+*
+* @par Notes
+*   Echo 0/1/2/3 for default/only self/only grid/only uplink func.
+*   Other functions are pending.
+*
+*****************************************************************************/
+#ifdef   TUI_TESTMODE
+void thp_afe_vendor_call(uint32_t value)
+{
+    cts_afe_vendor_call(value);
+    return;
+}
+#endif
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 

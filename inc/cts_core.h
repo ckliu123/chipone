@@ -19,14 +19,24 @@ extern "C" {
 //#define PINT_PINT_DEG
 //#define CAP_PINT_DEG
 //#define NEED_COMPARE_DATA
-#define CTS_DEBUG
+//#define CTS_DEBUG
 
+//#define   TUI_SUPPORT
 
 
 #ifdef CTS_DEBUG
-/*** DEBUG PART ***/        
-#define DEBUG_SOCKET_TOOL   
-// #define DEBUG_DUMP_IOCTL_SPI_FULL_DATA
+/*** DEBUG PART ***/
+#define DEBUG_SOCKET_TOOL
+
+
+//#define DEBUG_DUMP_IOCTL_SPI_FULL_DATA
+
+#ifdef   TUI_SUPPORT
+//#define   TUI_TESTMODE
+//#define   DEBUG_DUMP_IOCTL_SPI_FULL_DATA
+//#define   DUMP_SPI
+#endif
+
 // #define DISABLE_IDLE
 #define  FIRMWARE_UPDATE_SDCARD
 // #define  FIRMWARE_SDCARD_DUAL_PATH
@@ -38,7 +48,7 @@ extern "C" {
 #define PRODUCT_NAME               "icnl9953"
 
 //yjl  version
-#define AFE_VERSION                "1.0.1dg1" 
+#define AFE_VERSION                "1.0.2" 
 
 #define ROWS                       40
 #define COLS                       60
@@ -315,6 +325,25 @@ int wait_to_cfg_mode(void);
 int cts_force_get_hw_cap(void);
 
 bool cts_afe_is_esd_triggered(void);
+
+
+
+#ifdef TUI_SUPPORT
+void cts_afe_vendor_call(uint32_t value);
+int cts_afe_enter_tui(void);
+int cts_afe_exit_tui(void);
+
+#ifdef   TUI_TESTMODE
+int sync_afe_enter_tui1(void);
+int sync_afe_enter_tui2(void);
+int sync_afe_exit_tui1(void);
+int sync_afe_exit_tui2(void);
+#endif
+
+#endif
+
+
+
 #ifdef __cplusplus
 }
 #endif

@@ -7,6 +7,7 @@
 #include <sys/types.h>
 #include <fcntl.h>
 #include <sys/ioctl.h>
+#include "cts_core.h"
 
 #ifdef __cplusplus
 extern "C" {

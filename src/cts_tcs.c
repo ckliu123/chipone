@@ -107,6 +107,67 @@ static void cts_tcs_write_pack(uint8_t *tx, enum TcsCmdIndex cmdIdx,
         *(tx + sizeof(tcs_tx_head) + wdatalen + 1) = ((crc16 >> 8) & 0xFF);
     }
 }
+#ifdef TUI_SUPPORT
+
+#if 1
+int get_tcs_write_pack_length(uint8_t *tx, enum TcsCmdIndex cmdIdx, uint8_t *wdata, uint16_t wdatalen)
+{
+    tcs_tx_head *txhdr = (tcs_tx_head *)tx;
+    int packlen = 0;
+    TcsCmdValue_t *tcv = TcsCmdValue + cmdIdx;
+    uint16_t crc16;
+
+    txhdr->addr = TCS_WR_ADDR;
+    txhdr->cmd =
+        (tcv->baseFlag << 15) |
+        (tcv->isWrite  << 13) |
+        (tcv->classID  <<  8) |
+        (tcv->cmdID    <<  0);
+    txhdr->datlen = wdatalen;
+    crc16 = cts_crc16((const uint8_t *)txhdr, offsetof(tcs_tx_head, crc16));
+    txhdr->crc16 = crc16;
+    packlen += sizeof(tcs_tx_head);
+
+    if (wdatalen > 0)
+    {
+        memcpy(tx + sizeof(tcs_tx_head), wdata, wdatalen);
+        crc16 = cts_crc16(wdata, wdatalen);
+        *(tx + sizeof(tcs_tx_head) + wdatalen) = ((crc16 >> 0) & 0xFF);
+        *(tx + sizeof(tcs_tx_head) + wdatalen + 1) = ((crc16 >> 8) & 0xFF);
+        packlen += wdatalen + sizeof(crc16);
+    }
+    return packlen;
+}
+#else
+int get_tcs_write_pack_length(uint8_t *tx, enum TcsCmdIndex cmdIdx ,uint8_t *wdata, uint16_t wdatalen)
+{
+    tcs_tx_head *txhdr = (tcs_tx_head *)tx;
+    TcsCmdValue_t *tcv = TcsCmdValue + cmdIdx;
+    int packlen = 0;
+    uint16_t crc16;
+
+    txhdr->addr = TCS_WR_ADDR;
+
+    txhdr->cmd = (tcv->baseFlag <<15) | (tcv->isWrite <<13) | (tcv->classID <<8) | (tcv->cmdID<<0);
+    txhdr->datlen = wdatalen;
+    crc16 = cts_crc16((const uint8_t *)txhdr, offsetof(tcs_tx_head, crc16));
+    txhdr->crc16 = crc16;
+    packlen += sizeof(tcs_tx_head);
+
+    if (wdatalen > 0)
+    {
+        MEMCPY(tx + sizeof(tcs_tx_head), wdata, wdatalen);
+        crc16 = cts_crc16(wdata, wdatalen);
+        *(tx + sizeof(tcs_tx_head) + wdatalen) = ((crc16 >> 0) & 0xFF);
+        *(tx + sizeof(tcs_tx_head) + wdatalen + 1) = ((crc16 >> 8) & 0xFF);
+        packlen += wdatalen + sizeof(crc16);
+    }
+    return packlen;
+}
+#endif
+
+
+#endif
 
 static int cts_tcs_spi_chichu(uint8_t *tx, size_t txlen, uint8_t *rx, size_t rxlen)
 {
@@ -416,6 +477,9 @@ int cts_tcs_get_debug_info()
         CTS_THP_LOGD("11u8Dbg1 %x ", todebug.u8Dbg1);
         CTS_THP_LOGD("11u8Dbg2 %x ", todebug.u8Dbg2);
         CTS_THP_LOGD("11u8Dbg3 %x ", todebug.u8Dbg3);
+        CTS_THP_LOGD("u8MstrDdiR0A %x ", todebug.u8SlvDdiRAC);
+         CTS_THP_LOGD("u8SlvDdiR0A %x ", todebug.u8SlvDdiRAC);
+
         return 0;
     }
 #endif
@@ -532,10 +596,13 @@ int cts_tcs_polling_rawdata(uint8_t *buf, size_t size)
         {
             break;
         }
-        if(M_delay_5){
-        mdelay(5);              
-        }else{
-            mdelay(1); 
+        if (M_delay_5)
+        {
+            mdelay(5);
+        }
+        else
+        {
+            mdelay(1);
         }
         
 
@@ -967,5 +1034,18 @@ int cts_tcs_set_pwr_mode(uint8_t pwr_mode)
 {
     return cts_tcs_write_u8attr(TP_STD_CMD_SYS_STS_PWR_STATE_RW, pwr_mode);
 }
+
+
+#ifdef TUI_SUPPORT
+int cts_tcs_afe_eter_tui(void)
+{
+    return cts_tcs_write_u8attr(TP_STD_CMD_TUI_RW, 1);
+}
+
+int cts_tcs_afe_exit_tui(void)
+{
+    return cts_tcs_write_u8attr(TP_STD_CMD_TUI_RW, 0);
+}
+#endif
 
 

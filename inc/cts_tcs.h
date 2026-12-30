@@ -3,7 +3,7 @@
 
 #include <string.h>
 #include <errno.h>
-
+#include "cts_core.h"
 #define TCS_RD_ADDR                        (0xF1)
 #define TCS_WR_ADDR                        (0xF0)
 
@@ -142,7 +142,6 @@ enum TcsCmdIndex
     TP_STD_CMD_SYS_STS_PANEL_DIRECTION_RW,
     TP_STD_CMD_SYS_STS_KRANG_WORK_MODE_RW,
     TP_STD_CMD_SYS_STS_KRANG_CURRENT_WORKMODE_RO,
-    TP_STD_CMD_TUI_RW,
     TP_STD_CMD_SET_KRANG_STOP,
     TP_STD_CMD_SYS_STS_GAME_MODE_RW,
     TP_STD_CMD_SYS_STS_PRODUCTION_TEST_EN_RW,
@@ -187,6 +186,10 @@ enum TcsCmdIndex
     TP_STD_CMD_OPENSHORT_SHORT_DISP_ON_EN_RW,
 
     TP_STD_CMD_DDI_DISP_FRM_RATE_RO,
+	#ifdef TUI_SUPPORT
+    TP_STD_CMD_TUI_RW,
+	#endif
+
 };
 
 #ifdef _CTS_TCS_C_
@@ -237,7 +240,6 @@ static TcsCmdValue_t TcsCmdValue[] =
     { 0, 2, 66, 1, 1, 0 },    /* TP_STD_CMD_SYS_STS_PANEL_DIRECTION_RW */
     { 0, 2, 67, 1, 1, 0 },    /* TP_STD_CMD_SYS_STS_KRANG_WORK_MODE_RW */
     { 0, 2, 68, 1, 0, 0 },    /* TP_STD_CMD_SYS_STS_KRANG_CURRENT_WORKMODE_RO */
-    { 0, 2, 70, 1, 0, 0 },    /* TP_STD_CMD_TUI_RW */
     { 0, 2, 74, 0, 1, 0 },    /* TP_STD_CMD_SET_KRANG_STOP */
     { 0, 2, 78, 1, 1, 0 },    /* TP_STD_CMD_SYS_STS_GAME_MODE_RW */
     { 0, 2, 82, 1, 1, 0 },    /* TP_STD_CMD_SYS_STS_PRODUCTION_TEST_EN_RW */
@@ -296,6 +298,9 @@ static TcsCmdValue_t TcsCmdValue[] =
      *baseFlage, classID, cmdID, isRead, isWrite, isData
      *---------------------------------------------------
      */
+#ifdef TUI_SUPPORT
+    { 0, 0x22, 0x70, 1, 0, 0 },   /* TP_STD_CMD_TUI_RW */
+#endif
 };
 #endif /* _CTS_TCS_C_ */
 
@@ -385,5 +390,19 @@ int cts_tcs_polling_cnegdata(uint8_t *buf, size_t size);
 int cts_test_polling_rawdata(uint16_t *buf, size_t size);
 int cts_test_polling_cnegdata(uint8_t *buf, size_t size);
 int cts_tcs_polling_data(int type, uint8_t *buf, size_t size);
+
+#ifdef TUI_SUPPORT
+int cts_tcs_afe_eter_tui(void);
+int cts_tcs_afe_exit_tui(void);
+
+#ifdef   TUI_TESTMODE
+#define max(a,b) (((a) > (b)) ? (a) : (b))
+#define min(a,b) (((a) < (b)) ? (a) : (b))
+int get_tcs_write_pack_length(uint8_t *tx, enum TcsCmdIndex cmdIdx, uint8_t *wdata, uint16_t wdatalen);
+#endif
+
+
+#endif
+
 
 #endif /* CTS_TCS_H */

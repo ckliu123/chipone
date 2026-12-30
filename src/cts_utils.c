@@ -472,22 +472,22 @@ void dump_spi_full_data(const uint8_t *data, int len)
     for (i = 0; i < times; i++)
     {
         STR_RESET();
-        STR_APPEND("[%3d] ", i);
+        STR_APPEND("[%2x] ", i);
         for (j = 0; j < row; j++)
         {
             if (j % 8 == 0)
                 STR_APPEND("%s", " ");
-            STR_APPEND("%3d,", data[total++]);
+            STR_APPEND("%2x,", data[total++]);
         }
         STR_DUMP();
     }
     STR_RESET();
-    STR_APPEND("[%3d] ", i);
+    STR_APPEND("[%2x] ", i);
     for (j = 0; j < left; j++)
     {
         if (j % 8 == 0)
             STR_APPEND("%s", " ");
-        STR_APPEND("%3d, ", data[total++]);
+        STR_APPEND("%2x, ", data[total++]);
     }
     STR_DUMP();
 }
